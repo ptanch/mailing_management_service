@@ -59,12 +59,8 @@ class Mailing(models.Model):
         ("finished", "Завершена"),
     ]
 
-    start_time = models.DateTimeField(
-        verbose_name="Дата и время первой отправки"
-    )
-    end_time = models.DateTimeField(
-        verbose_name="Дата и время окончания отправки"
-    )
+    start_time = models.DateTimeField(verbose_name="Дата и время первой отправки")
+    end_time = models.DateTimeField(verbose_name="Дата и время окончания отправки")
     status = models.CharField(
         max_length=15,
         choices=STATUS_CHOICES,
@@ -97,23 +93,25 @@ class Mailing(models.Model):
         now = timezone.now()
 
         if now < self.start_time:
-            new_status = 'created'
+            new_status = "created"
         elif self.start_time <= now < self.end_time:
-            new_status = 'running'
+            new_status = "running"
         elif now >= self.end_time:
-            new_status = 'finished'
+            new_status = "finished"
         else:
             new_status = self.status
 
         if self.status != new_status:
             self.status = new_status
-            self.save(update_fields=['status'])
+            self.save(update_fields=["status"])
 
     def clean(self):
         super().clean()
 
         if self.start_time >= self.end_time:
-            raise ValidationError("Дата начала рассылки должна быть раньше даты окончания.")
+            raise ValidationError(
+                "Дата начала рассылки должна быть раньше даты окончания."
+            )
 
         if self.start_time < timezone.now():
             raise ValidationError("Дата начала не может быть в прошлом.")
@@ -133,22 +131,18 @@ class Attempt(models.Model):
     )
 
     status = models.CharField(
-        max_length=10,
-        choices=STATUS_CHOICES,
-        verbose_name="Статус"
+        max_length=10, choices=STATUS_CHOICES, verbose_name="Статус"
     )
 
     server_response = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Ответ почтового сервера"
+        blank=True, null=True, verbose_name="Ответ почтового сервера"
     )
 
     mailing = models.ForeignKey(
         "Mailing",
         on_delete=models.CASCADE,
         related_name="attempts",
-        verbose_name="Рассылка"
+        verbose_name="Рассылка",
     )
 
     class Meta:

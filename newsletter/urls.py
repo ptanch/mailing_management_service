@@ -1,4 +1,6 @@
 from django.urls import path
+
+from .apps import NewsletterConfig
 from .views import (
     RecipientListView,
     RecipientDetailView,
@@ -6,6 +8,8 @@ from .views import (
     RecipientUpdateView,
     RecipientDeleteView,
 )
+
+app_name = NewsletterConfig.name
 
 urlpatterns = [
     path("recipients/", RecipientListView.as_view(), name="recipient_list"),

@@ -8,7 +8,7 @@ from django.views.generic import (
 )
 
 from .forms import RecipientForm
-from .models import Recipient
+from .models import Recipient, Message
 
 
 #  -- Работа с моделью Recipient --
@@ -52,3 +52,46 @@ class RecipientDeleteView(DeleteView):
     model = Recipient
     template_name = "recipient/recipient_confirm_delete.html"
     success_url = reverse_lazy("newsletter:recipient_list")
+
+
+#  -- Работа с моделью Message --
+class MessageListView(ListView):
+    """Список сообщений"""
+
+    model = Message
+    template_name = "messages/message_list.html"
+    context_object_name = "messages"
+
+
+class MessageDetailView(DetailView):
+    """Просмотр одного сообщения"""
+
+    model = Message
+    template_name = "messages/message_detail.html"
+    context_object_name = "message"
+
+
+class MessageCreateView(CreateView):
+    """Создание сообщения"""
+
+    model = Message
+    fields = ["subject", "body"]
+    template_name = "messages/message_form.html"
+    success_url = reverse_lazy("messages:message_list")
+
+
+class MessageUpdateView(UpdateView):
+    """Редактирование сообщения"""
+
+    model = Message
+    fields = ["subject", "body"]
+    template_name = "messages/message_form.html"
+    success_url = reverse_lazy("messages:message_list")
+
+
+class MessageDeleteView(DeleteView):
+    """Удаление сообщения"""
+
+    model = Message
+    template_name = "messages/message_confirm_delete.html"
+    success_url = reverse_lazy("messages:message_list")

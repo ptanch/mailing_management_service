@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Получатели</h1>
+
+<a href="{% url 'newsletter:recipient_create' %}">Добавить получателя</a>
+
+<ul>
+    {% for r in recipients %}
+        <li>
+            <a href="{% url 'newsletter:recipient_detail' r.pk %}">
+                {{ r.full_name }} — {{ r.email }}
+            </a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

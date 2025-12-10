@@ -7,7 +7,7 @@ from django.views.generic import (
     DeleteView,
 )
 
-from .forms import RecipientForm
+from .forms import RecipientForm, MessageForm
 from .models import Recipient, Message
 
 
@@ -75,18 +75,18 @@ class MessageCreateView(CreateView):
     """Создание сообщения"""
 
     model = Message
-    fields = ["subject", "body"]
+    form_class = MessageForm
     template_name = "messages/message_form.html"
-    success_url = reverse_lazy("messages:message_list")
+    success_url = reverse_lazy("newsletter:message_list")
 
 
 class MessageUpdateView(UpdateView):
     """Редактирование сообщения"""
 
     model = Message
-    fields = ["subject", "body"]
+    form_class = MessageForm
     template_name = "messages/message_form.html"
-    success_url = reverse_lazy("messages:message_list")
+    success_url = reverse_lazy("newsletter:message_list")
 
 
 class MessageDeleteView(DeleteView):
@@ -94,4 +94,4 @@ class MessageDeleteView(DeleteView):
 
     model = Message
     template_name = "messages/message_confirm_delete.html"
-    success_url = reverse_lazy("messages:message_list")
+    success_url = reverse_lazy("newsletter:message_list")

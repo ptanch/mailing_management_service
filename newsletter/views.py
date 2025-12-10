@@ -1,4 +1,7 @@
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views import View
 from django.views.generic import (
     ListView,
     DetailView,
@@ -7,8 +10,8 @@ from django.views.generic import (
     DeleteView,
 )
 
-from .forms import RecipientForm, MessageForm
-from .models import Recipient, Message
+from .forms import RecipientForm, MessageForm, MailingForm
+from .models import Recipient, Message, Mailing
 
 
 #  -- Работа с моделью Recipient --
@@ -95,3 +98,46 @@ class MessageDeleteView(DeleteView):
     model = Message
     template_name = "messages/message_confirm_delete.html"
     success_url = reverse_lazy("newsletter:message_list")
+
+
+#  -- Работа с моделью Mailing --
+class MailingListView(ListView):
+    """Список рассылок"""
+
+    model = Mailing
+    template_name = "mailings/mailing_list.html"
+    context_object_name = "mailings"
+
+
+class MailingDetailView(DetailView):
+    """Просмотр одной рассылки"""
+
+    model = Mailing
+    template_name = "mailings/mailing_detail.html"
+    context_object_name = "mailing"
+
+
+class MailingCreateView(CreateView):
+    """Создание рассылки"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("newsletter:mailing_list")
+
+
+class MailingUpdateView(UpdateView):
+    """Редактирование рассылки"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("newsletter:mailing_list")
+
+
+class MailingDeleteView(DeleteView):
+    """Удаление рассылки"""
+
+    model = Mailing
+    template_name = "mailings/mailing_confirm_delete.html"
+    success_url = reverse_lazy("newsletter:mailing_list")

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылки — список{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Список рассылок</h2>
+    <a href="{% url 'newsletter:mailing_create' %}" class="btn btn-primary">Создать рассылку</a>
+</div>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Сообщение</th>
+            <th>Статус</th>
+            <th>Период</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for mailing in mailings %}
+        <tr>
+            <td>{{ mailing.id }}</td>
+            <td>{{ mailing.message }}</td>
+            <td>{{ mailing.get_status_display }}</td>
+            <td>{{ mailing.start_time }} — {{ mailing.end_time }}</td>
+            <td>
+                <a href="{% url 'newsletter:mailing_detail' mailing.pk %}" class="btn btn-sm btn-outline-secondary">Подробнее</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">Нет созданных рассылок.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

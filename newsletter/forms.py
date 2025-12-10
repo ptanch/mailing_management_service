@@ -1,9 +1,10 @@
 from django import forms
-from .models import Recipient, Message
+from .models import Recipient, Message, Mailing
 
 
 class RecipientForm(forms.ModelForm):
     """Форма для создания и редактирования получателя рассылки"""
+
     class Meta:
         model = Recipient
         fields = ["email", "full_name", "comment"]
@@ -17,6 +18,7 @@ class RecipientForm(forms.ModelForm):
 
 class MessageForm(forms.ModelForm):
     """Форма для создания и редактирования сообщений"""
+
     class Meta:
         model = Message
         fields = ["subject", "body"]
@@ -24,4 +26,18 @@ class MessageForm(forms.ModelForm):
         widgets = {
             "subject": forms.TextInput(attrs={"class": "form-control"}),
             "body": forms.Textarea(attrs={"class": "form-control", "rows": 6}),
+        }
+
+
+class MailingForm(forms.ModelForm):
+
+    """Форма для создания и редактирования рассылок"""
+    class Meta:
+        model = Mailing
+        fields = ["start_time", "end_time", "message", "recipients"]
+        widgets = {
+            "start_time": forms.DateTimeInput(attrs={"class": "form-control", "type": "datetime-local"}),
+            "end_time": forms.DateTimeInput(attrs={"class": "form-control", "type": "datetime-local"}),
+            "message": forms.Select(attrs={"class": "form-control"}),
+            "recipients": forms.SelectMultiple(attrs={"class": "form-control"}),
         }

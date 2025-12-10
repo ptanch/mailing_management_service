@@ -12,6 +12,11 @@ from .views import (
     MessageCreateView,
     MessageUpdateView,
     MessageDeleteView,
+    MailingListView,
+    MailingCreateView,
+    MailingDetailView,
+    MailingUpdateView,
+    MailingDeleteView,
 )
 
 app_name = NewsletterConfig.name
@@ -41,4 +46,14 @@ urlpatterns = [
     path(
         "messages/<int:pk>/delete/", MessageDeleteView.as_view(), name="message_delete"
     ),
+    path("mailings/", MailingListView.as_view(), name="mailing_list"),
+    path("mailings/create/", MailingCreateView.as_view(), name="mailing_create"),
+    path("mailings/<int:pk>/", MailingDetailView.as_view(), name="mailing_detail"),
+    path(
+        "mailings/<int:pk>/update/", MailingUpdateView.as_view(), name="mailing_update"
+    ),
+    path(
+        "mailings/<int:pk>/delete/", MailingDeleteView.as_view(), name="mailing_delete"
+    ),
+    #    path("<int:pk>/run/", MailingRunView.as_view(), name="run"),
 ]

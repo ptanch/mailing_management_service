@@ -17,6 +17,7 @@ from .views import (
     MailingDetailView,
     MailingUpdateView,
     MailingDeleteView,
+    MailingRunView,
 )
 
 app_name = NewsletterConfig.name
@@ -55,5 +56,5 @@ urlpatterns = [
     path(
         "mailings/<int:pk>/delete/", MailingDeleteView.as_view(), name="mailing_delete"
     ),
-    #    path("<int:pk>/run/", MailingRunView.as_view(), name="run"),
+    path("<int:pk>/run/", MailingRunView.as_view(), name="run"),
 ]

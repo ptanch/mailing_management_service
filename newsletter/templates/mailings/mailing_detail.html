@@ -1,27 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Рассылка {{ mailing.id }}{% endblock %}
-
 {% block content %}
-<h2>Рассылка №{{ mailing.id }}</h2>
+<div class="container mt-4">
 
-<div class="card mb-4">
-    <div class="card-body">
-        <p><strong>Сообщение:</strong> {{ mailing.message }}</p>
-        <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
-        <p><strong>Дата начала:</strong> {{ mailing.start_time }}</p>
-        <p><strong>Дата окончания:</strong> {{ mailing.end_time }}</p>
+    <h1 class="mb-3">Детали рассылки</h1>
 
-        <p><strong>Получатели:</strong></p>
-        <ul>
-            {% for r in mailing.recipients.all %}
-                <li>{{ r.email }}</li>
-            {% endfor %}
-        </ul>
-    </div>
+    <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
+    <p><strong>Дата начала:</strong> {{ mailing.start_time }}</p>
+    <p><strong>Дата окончания:</strong> {{ mailing.end_time }}</p>
+    <p><strong>Сообщение:</strong> {{ mailing.message.subject }}</p>
+    <p><strong>Получатели:</strong></p>
+    <ul>
+        {% for recipient in mailing.recipients.all %}
+            <li>{{ recipient.email }}</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <!-- Кнопка запуска вручную -->
+    <form method="post" action="{% url 'newsletter:mailing_run' mailing.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+            Отправить вручную
+        </button>
+    </form>
+
+    <a href="{% url 'newsletter:mailing_update' mailing.pk %}" class="btn btn-warning mt-2">Редактировать</a>
+    <a href="{% url 'newsletter:mailing_delete' mailing.pk %}" class="btn btn-danger mt-2">Удалить</a>
+
 </div>
-
-<a href="{% url 'newsletter:mailing_update' mailing.pk %}" class="btn btn-warning">Редактировать</a>
-<a href="{% url 'newsletter:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
-<a href="{% url 'newsletter:mailing_list' %}" class="btn btn-secondary">Назад</a>
 {% endblock %}

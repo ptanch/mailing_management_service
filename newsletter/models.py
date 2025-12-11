@@ -116,6 +116,12 @@ class Mailing(models.Model):
         if self.start_time < timezone.now():
             raise ValidationError("Дата начала не может быть в прошлом.")
 
+        if not self.message:
+            raise ValidationError("Не выбрано сообщение для рассылки.")
+
+        if self.recipients.count() == 0:
+            raise ValidationError("Не выбрано ни одного получателя.")
+
 
 class Attempt(models.Model):
     """Класс для представления попытки отправки сообщения"""

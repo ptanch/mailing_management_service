@@ -1,6 +1,8 @@
+from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.contrib import messages
 from django.views import View
 from django.views.generic import (
     ListView,
@@ -8,10 +10,11 @@ from django.views.generic import (
     CreateView,
     UpdateView,
     DeleteView,
+    TemplateView,
 )
 
 from .forms import RecipientForm, MessageForm, MailingForm
-from .models import Recipient, Message, Mailing
+from .models import Recipient, Message, Mailing, Attempt
 
 
 #  -- Работа с моделью Recipient --
@@ -141,3 +144,117 @@ class MailingDeleteView(DeleteView):
     model = Mailing
     template_name = "mailings/mailing_confirm_delete.html"
     success_url = reverse_lazy("newsletter:mailing_list")
+
+
+class MailingRunView(View):
+    """
+        Представление, позволяющее вручную запустить процесс отправки рассылки.
+        Обрабатывает проверку корректности данных, меняет статус рассылки,
+        инициирует отправку писем всем выбранным получателям и фиксирует
+        результат каждой попытки отправки.
+        """
+
+    def get_object(self, queryset=None):
+        """
+        Возвращает объект рассылки и автоматически обновляет его статус
+        при каждом просмотре страницы детали рассылки.
+        """
+
+        obj = super().get_object(queryset)
+        obj.update_status()
+        return obj
+
+    def post(self, request, pk):
+        """Обрабатывает POST-запрос на запуск рассылки вручную"""
+
+        mailing = get_object_or_404(Mailing, pk=pk)
+
+        if mailing.message is None:
+            messages.error(request, "У рассылки отсутствует сообщение.")
+            return redirect("newsletter:mailing_detail", pk=pk)
+
+        if mailing.recipients.count() == 0:
+            messages.error(request, "У рассылки нет получателей.")
+            return redirect("newsletter:mailing_detail", pk=pk)
+
+        if mailing.status == "finished":
+            messages.error(request, "Рассылка уже завершена.")
+            return redirect("newsletter:mailing_detail", pk=pk)
+
+        if mailing.status == "running":
+            messages.error(request, "Рассылка уже запущена.")
+            return redirect("newsletter:mailing_detail", pk=pk)
+
+        mailing.status = "running"
+        mailing.start_time = timezone.now()
+        mailing.save()
+
+        for recipient in mailing.recipients.all():
+            try:
+                result = send_mail(
+                    subject=mailing.message.subject,
+                    message=mailing.message.body,
+                    from_email="admin@example.com",
+                    recipient_list=[recipient.email],
+                )
+
+                #  send_mail == количество отправленных писем
+                if result == 1:
+                    Attempt.objects.create(
+                        mailing=mailing,
+                        status="success",
+                        server_response="Письмо успешно отправлено."
+                    )
+                else:
+                    Attempt.objects.create(
+                        mailing=mailing,
+                        status="failed",
+                        server_response="Письмо не было отправлено (send_mail вернул 0)."
+                    )
+
+            except Exception as e:
+                Attempt.objects.create(
+                    mailing=mailing,
+                    status="failed",
+                    server_response=str(e),
+                )
+
+        mailing.status = "finished"
+        mailing.end_time = timezone.now()
+        mailing.save()
+
+        messages.success(request, "Рассылка успешно отправлена вручную.")
+        return redirect("newsletter:mailing_detail", pk=pk)
+
+
+class HomePageView(TemplateView):
+    """
+    Главная страница приложения «Рассылки».
+    Отображает общую статистику:
+    - количество всех рассылок;
+    - количество активных рассылок;
+    - количество уникальных получателей.
+    """
+
+    template_name = "newsletter/home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        now = timezone.now()
+
+        #  Общее количество рассылок
+        context["mailing_total"] = Mailing.objects.count()
+
+        #  Активные рассылки:
+        #  сейчас между start_time и end_time И статус 'running'
+        context["mailing_active"] = Mailing.objects.filter(
+            start_time__lte=now,
+            end_time__gte=now,
+            status="running",
+        ).count()
+
+        #  Количество уникальных получателей
+        context["recipients_total"] = Recipient.objects.count()
+
+        return context

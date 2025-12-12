@@ -6,6 +6,8 @@ from users.models import User
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
+    """Админ панель для управления пользователями"""
+
     list_display = ("id", "email", "first_name", "last_name", "is_active", "role")
     search_fields = ("email", "first_name", "last_name")
     list_filter = ("is_active", "is_staff", "role")
@@ -24,8 +26,3 @@ class CustomUserAdmin(UserAdmin):
     )
 
     ordering = ("email",)
-
-
-from django.contrib import admin
-
-# Register your models here.

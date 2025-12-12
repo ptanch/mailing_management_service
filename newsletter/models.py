@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 
 from django.db import models
 
+from config import settings
+
 
 class Recipient(models.Model):
     """Класс для представления получателя рассылки"""
@@ -20,11 +22,23 @@ class Recipient(models.Model):
         help_text="Введите комментарий",
     )
 
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="recipients",
+        verbose_name="Владелец",
+        null=True,
+        blank=True,
+    )
+
     class Meta:
         """Описание параметров модели получателя рассылки"""
 
         verbose_name = "Получатель"
         verbose_name_plural = "Получатели"
+        permissions = [
+            ("view_all_recipients", "Can view all recipients (manager)"),
+        ]
 
     def __str__(self):
         return f"{self.full_name} <{self.email}>"
@@ -40,11 +54,23 @@ class Message(models.Model):
         blank=True, verbose_name="Тело письма", help_text="Введите тело письма"
     )
 
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="messages",
+        verbose_name="Владелец",
+        null=True,
+        blank=True,
+    )
+
     class Meta:
         """Описание параметров модели сообщения"""
 
         verbose_name = "Сообщение"
         verbose_name_plural = "Сообщения"
+        permissions = [
+            ("view_all_messages", "Can view all messages (manager)"),
+        ]
 
     def __str__(self):
         return self.subject
@@ -80,11 +106,24 @@ class Mailing(models.Model):
         help_text="Выберите получателя рассылки",
     )
 
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mailings",
+        verbose_name="Владелец",
+        null=True,
+        blank=True,
+    )
+
     class Meta:
         """Описание параметров модели рассылки"""
 
         verbose_name = "Рассылка"
         verbose_name_plural = "Рассылки"
+        permissions = [
+            ("view_all_mailings", "Can view all mailings (manager)"),
+            ("disable_mailing", "Can disable mailings (manager)"),
+        ]
 
     def __str__(self):
         return f"{self.message.subject if self.message else 'Без сообщения'} ({self.get_status_display()})"

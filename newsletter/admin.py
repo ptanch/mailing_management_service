@@ -5,7 +5,7 @@ from .models import Recipient, Mailing, Message, Attempt
 @admin.register(Recipient)
 class RecipientAdmin(admin.ModelAdmin):
     """Админ-панель для управления получателями рассылок"""
-    list_display = "__all__"
+    list_display = ("id", "full_name", "email", "comment")
     search_fields = ("email", "full_name")
     ordering = ("id",)
 

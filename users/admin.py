@@ -6,23 +6,44 @@ from users.models import User
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
-    """Админ панель для управления пользователями"""
+    """Админ панель для кастомизации пользователя"""
+    model = User
 
-    list_display = ("id", "email", "first_name", "last_name", "is_active", "role")
-    search_fields = ("email", "first_name", "last_name")
-    list_filter = ("is_active", "is_staff", "role")
-    fieldsets = (
-        (None, {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("first_name", "last_name")}),
-        ("Permissions", {"fields": ("role", "is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("last_login", "date_joined")}),
+    list_display = (
+        "id",
+        "email",
+        "is_staff",
+        "is_active",
     )
 
-    add_fieldsets = (
-        (None, {
-            "classes": ("wide",),
-            "fields": ("email", "password1", "password2", "role", "is_staff", "is_active"),
-        }),
+    list_filter = (
+        "is_staff",
+        "is_active",
+        "groups",
     )
 
     ordering = ("email",)
+    search_fields = ("email",)
+
+    fieldsets = (
+        (None, {"fields": ("email", "password")}),
+        ("Персональная информация", {"fields": ("avatar", "phone", "country")}),
+        ("Права доступа", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        ("Важные даты", {"fields": ("last_login", "date_joined")}),
+    )
+
+    add_fieldsets = (
+        (
+            None,
+            {
+                "classes": ("wide",),
+                "fields": (
+                    "email",
+                    "password1",
+                    "password2",
+                    "is_staff",
+                    "is_active",
+                ),
+            },
+        ),
+    )

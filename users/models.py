@@ -5,22 +5,40 @@ from django.db import models
 class User(AbstractUser):
     """Класс для представления пользователя"""
 
-    ROLE_CHOICES = (
-        ("user", "User"),
-        ("manager", "Manager"),
+    username = None
+
+    email = models.EmailField(
+        unique=True,
+        verbose_name="Email",
     )
 
-    role = models.CharField(
+    avatar = models.ImageField(
+        upload_to="users/avatars/",
+        null=True,
+        blank=True,
+        verbose_name="Аватар",
+    )
+
+    phone = models.CharField(
         max_length=20,
-        choices=ROLE_CHOICES,
-        default="user"
+        null=True,
+        blank=True,
+        verbose_name="Номер телефона",
     )
 
-    is_email_verified = models.BooleanField(default=False)
+    country = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        verbose_name="Страна",
+    )
+
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
 
     class Meta:
         verbose_name = "Пользователь"
         verbose_name_plural = "Пользователи"
 
     def __str__(self):
-        return self.username
+        return self.email

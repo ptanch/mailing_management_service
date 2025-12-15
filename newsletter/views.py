@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -14,11 +15,12 @@ from django.views.generic import (
 )
 
 from .forms import RecipientForm, MessageForm, MailingForm
+from .mixins import OwnerOrManagerPermissionMixin, OwnerOrManagerQuerysetMixin, MailingAccessMixin
 from .models import Recipient, Message, Mailing, Attempt
 
 
 #  -- Работа с моделью Recipient --
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListView):
     """Список получателей"""
 
     model = Recipient
@@ -26,7 +28,7 @@ class RecipientListView(ListView):
     context_object_name = "recipients"
 
 
-class RecipientDetailView(DetailView):
+class RecipientDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, DetailView):
     """Просмотр одного получателя"""
 
     model = Recipient
@@ -34,7 +36,7 @@ class RecipientDetailView(DetailView):
     context_object_name = "recipient"
 
 
-class RecipientCreateView(CreateView):
+class RecipientCreateView(LoginRequiredMixin, CreateView):
     """Создание получателя"""
 
     model = Recipient
@@ -42,8 +44,12 @@ class RecipientCreateView(CreateView):
     template_name = "recipient/recipient_form.html"
     success_url = reverse_lazy("newsletter:recipient_list")
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class RecipientUpdateView(UpdateView):
+
+class RecipientUpdateView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, UpdateView):
     """Редактирование получателя"""
 
     model = Recipient
@@ -51,8 +57,14 @@ class RecipientUpdateView(UpdateView):
     template_name = "recipient/recipient_form.html"
     success_url = reverse_lazy("newsletter:recipient_list")
 
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name="Managers").exists():
+            return Recipient.objects.all()
+        return Recipient.objects.filter(owner=user)
 
-class RecipientDeleteView(DeleteView):
+
+class RecipientDeleteView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, DeleteView):
     """Удаление получателя"""
 
     model = Recipient
@@ -61,7 +73,7 @@ class RecipientDeleteView(DeleteView):
 
 
 #  -- Работа с моделью Message --
-class MessageListView(ListView):
+class MessageListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListView):
     """Список сообщений"""
 
     model = Message
@@ -69,7 +81,7 @@ class MessageListView(ListView):
     context_object_name = "messages"
 
 
-class MessageDetailView(DetailView):
+class MessageDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, DetailView):
     """Просмотр одного сообщения"""
 
     model = Message
@@ -77,7 +89,7 @@ class MessageDetailView(DetailView):
     context_object_name = "message"
 
 
-class MessageCreateView(CreateView):
+class MessageCreateView(LoginRequiredMixin, CreateView):
     """Создание сообщения"""
 
     model = Message
@@ -85,8 +97,12 @@ class MessageCreateView(CreateView):
     template_name = "messages/message_form.html"
     success_url = reverse_lazy("newsletter:message_list")
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class MessageUpdateView(UpdateView):
+
+class MessageUpdateView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, UpdateView):
     """Редактирование сообщения"""
 
     model = Message
@@ -95,7 +111,7 @@ class MessageUpdateView(UpdateView):
     success_url = reverse_lazy("newsletter:message_list")
 
 
-class MessageDeleteView(DeleteView):
+class MessageDeleteView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, DeleteView):
     """Удаление сообщения"""
 
     model = Message
@@ -104,7 +120,7 @@ class MessageDeleteView(DeleteView):
 
 
 #  -- Работа с моделью Mailing --
-class MailingListView(ListView):
+class MailingListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListView):
     """Список рассылок"""
 
     model = Mailing
@@ -112,47 +128,12 @@ class MailingListView(ListView):
     context_object_name = "mailings"
 
 
-class MailingDetailView(DetailView):
+class MailingDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, DetailView):
     """Просмотр одной рассылки"""
 
     model = Mailing
     template_name = "mailings/mailing_detail.html"
     context_object_name = "mailing"
-
-
-class MailingCreateView(CreateView):
-    """Создание рассылки"""
-
-    model = Mailing
-    form_class = MailingForm
-    template_name = "mailings/mailing_form.html"
-    success_url = reverse_lazy("newsletter:mailing_list")
-
-
-class MailingUpdateView(UpdateView):
-    """Редактирование рассылки"""
-
-    model = Mailing
-    form_class = MailingForm
-    template_name = "mailings/mailing_form.html"
-    success_url = reverse_lazy("newsletter:mailing_list")
-
-
-class MailingDeleteView(DeleteView):
-    """Удаление рассылки"""
-
-    model = Mailing
-    template_name = "mailings/mailing_confirm_delete.html"
-    success_url = reverse_lazy("newsletter:mailing_list")
-
-
-class MailingRunView(View):
-    """
-        Представление, позволяющее вручную запустить процесс отправки рассылки.
-        Обрабатывает проверку корректности данных, меняет статус рассылки,
-        инициирует отправку писем всем выбранным получателям и фиксирует
-        результат каждой попытки отправки.
-        """
 
     def get_object(self, queryset=None):
         """
@@ -164,10 +145,49 @@ class MailingRunView(View):
         obj.update_status()
         return obj
 
+
+class MailingCreateView(LoginRequiredMixin, CreateView):
+    """Создание рассылки"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("newsletter:mailing_list")
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
+class MailingUpdateView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, UpdateView):
+    """Редактирование рассылки"""
+
+    model = Mailing
+    form_class = MailingForm
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("newsletter:mailing_list")
+
+
+class MailingDeleteView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, DeleteView):
+    """Удаление рассылки"""
+
+    model = Mailing
+    template_name = "mailings/mailing_confirm_delete.html"
+    success_url = reverse_lazy("newsletter:mailing_list")
+
+
+class MailingRunView(LoginRequiredMixin, MailingAccessMixin, View):
+    """
+    Представление, позволяющее вручную запустить процесс отправки рассылки.
+    Обрабатывает проверку корректности данных, меняет статус рассылки,
+    инициирует отправку писем всем выбранным получателям и фиксирует
+    результат каждой попытки отправки.
+    """
+
     def post(self, request, pk):
         """Обрабатывает POST-запрос на запуск рассылки вручную"""
 
-        mailing = get_object_or_404(Mailing, pk=pk)
+        mailing = self.get_mailing()
 
         if mailing.message is None:
             messages.error(request, "У рассылки отсутствует сообщение.")
@@ -203,13 +223,13 @@ class MailingRunView(View):
                     Attempt.objects.create(
                         mailing=mailing,
                         status="success",
-                        server_response="Письмо успешно отправлено."
+                        server_response="Письмо успешно отправлено.",
                     )
                 else:
                     Attempt.objects.create(
                         mailing=mailing,
                         status="failed",
-                        server_response="Письмо не было отправлено (send_mail вернул 0)."
+                        server_response="Письмо не было отправлено (send_mail вернул 0).",
                     )
 
             except Exception as e:
@@ -227,7 +247,7 @@ class MailingRunView(View):
         return redirect("newsletter:mailing_detail", pk=pk)
 
 
-class HomePageView(TemplateView):
+class HomePageView(LoginRequiredMixin, TemplateView):
     """
     Главная страница приложения «Рассылки».
     Отображает общую статистику:
@@ -236,25 +256,33 @@ class HomePageView(TemplateView):
     - количество уникальных получателей.
     """
 
+    login_url = "users:login"
     template_name = "newsletter/home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
+        user = self.request.user
         now = timezone.now()
 
-        #  Общее количество рассылок
-        context["mailing_total"] = Mailing.objects.count()
+        if user.groups.filter(name="Managers").exists():
+            context["mailing_total"] = Mailing.objects.count()
+            context["mailing_active"] = Mailing.objects.filter(
+                start_time__lte=now,
+                end_time__gte=now,
+                status="running",
+            ).count()
 
-        #  Активные рассылки:
-        #  сейчас между start_time и end_time И статус 'running'
-        context["mailing_active"] = Mailing.objects.filter(
-            start_time__lte=now,
-            end_time__gte=now,
-            status="running",
-        ).count()
-
-        #  Количество уникальных получателей
-        context["recipients_total"] = Recipient.objects.count()
+            #  Количество уникальных получателей
+            context["recipients_total"] = Recipient.objects.count()
+        else:
+            context["mailing_total"] = Mailing.objects.filter(owner=user).count()
+            context["mailing_active"] = Mailing.objects.filter(
+                owner=user,
+                start_time__lte=now,
+                end_time__gte=now,
+                status="running",
+            ).count()
+            context["recipients_total"] = Recipient.objects.filter(owner=user).count()
 
         return context

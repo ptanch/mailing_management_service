@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import send_mail
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.contrib import messages
@@ -15,7 +15,11 @@ from django.views.generic import (
 )
 
 from .forms import RecipientForm, MessageForm, MailingForm
-from .mixins import OwnerOrManagerPermissionMixin, OwnerOrManagerQuerysetMixin, MailingAccessMixin
+from .mixins import (
+    OwnerOrManagerPermissionMixin,
+    OwnerOrManagerQuerysetMixin,
+    MailingAccessMixin,
+)
 from .models import Recipient, Message, Mailing, Attempt
 
 
@@ -28,7 +32,9 @@ class RecipientListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListVie
     context_object_name = "recipients"
 
 
-class RecipientDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, DetailView):
+class RecipientDetailView(
+    LoginRequiredMixin, OwnerOrManagerPermissionMixin, DetailView
+):
     """Просмотр одного получателя"""
 
     model = Recipient

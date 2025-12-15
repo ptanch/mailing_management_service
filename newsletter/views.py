@@ -152,6 +152,22 @@ class MailingDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, Detai
         obj.update_status()
         return obj
 
+    def get_context_data(self, **kwargs):
+        """Логика прав доступа"""
+        context = super().get_context_data(**kwargs)
+
+        mailing = self.object
+        user = self.request.user
+
+        context["can_run_mailing"] = (
+                mailing.owner == user
+                or user.groups.filter(name="Managers").exists()
+        )
+
+        context["can_edit_mailing"] = mailing.owner == user
+
+        return context
+
 
 class MailingCreateView(LoginRequiredMixin, CreateView):
     """Создание рассылки"""
@@ -304,3 +320,12 @@ class HomePageView(LoginRequiredMixin, TemplateView):
             context["recipients_total"] = Recipient.objects.filter(owner=user).count()
 
         return context
+
+
+class AttemptListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListView):
+    """Список попыток рассылок"""
+
+    model = Attempt
+    template_name = "attempts/attempt_list.html"
+    context_object_name = "attempts"
+    paginate_by = 20

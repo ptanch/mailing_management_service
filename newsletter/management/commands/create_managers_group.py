@@ -1,10 +1,10 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import Group, Permission
-from django.contrib.contenttypes.models import ContentType
 from newsletter.models import Recipient, Message, Mailing
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+
 
 class Command(BaseCommand):
     help = "Создание группы 'Менеджеры' и назначения прав доступа к просмотру"

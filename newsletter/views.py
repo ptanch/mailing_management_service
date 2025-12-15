@@ -1,5 +1,4 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -160,8 +159,8 @@ class MailingDetailView(LoginRequiredMixin, OwnerOrManagerPermissionMixin, Detai
         user = self.request.user
 
         context["can_run_mailing"] = (
-                mailing.owner == user
-                or user.groups.filter(name="Managers").exists()
+            mailing.owner == user
+            or user.groups.filter(name="Managers").exists()
         )
 
         context["can_edit_mailing"] = mailing.owner == user

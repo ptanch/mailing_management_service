@@ -2,6 +2,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 from .models import Attempt
 
+
 def run_mailing(mailing):
     """Запускает рассылку вручную"""
 

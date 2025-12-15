@@ -22,8 +22,8 @@ class OwnerOrManagerQuerysetMixin:
 
 class OwnerOrManagerPermissionMixin:
     """
-    Разрешает доступ только владельцу объекта или менеджеру
-    Используется для DetailView / UpdateView / DeleteView
+    Разрешает доступ только владельцу объекта или менеджеру,
+    используется для DetailView / UpdateView / DeleteView
     """
 
     def has_object_permission(self, obj):

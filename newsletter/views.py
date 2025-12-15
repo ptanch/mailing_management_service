@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -161,12 +162,18 @@ class MailingCreateView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy("newsletter:mailing_list")
 
     def get_form_kwargs(self):
+        """Передаём пользователя в форму для фильтрации queryset"""
         kwargs = super().get_form_kwargs()
         kwargs["user"] = self.request.user
         return kwargs
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user
+        # сохранение объекта
+        self.object = form.save(commit=False)
+        self.object.owner = self.request.user
+        self.object.save()
+        form.save_m2m()
+
         return super().form_valid(form)
 
 

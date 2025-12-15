@@ -322,10 +322,20 @@ class HomePageView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class AttemptListView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, ListView):
+class AttemptListView(LoginRequiredMixin, ListView):
     """Список попыток рассылок"""
 
     model = Attempt
     template_name = "attempts/attempt_list.html"
     context_object_name = "attempts"
     paginate_by = 20
+
+    def get_queryset(self):
+        qs = super().get_queryset().select_related('mailing')
+
+        user = self.request.user
+
+        if user.is_superuser or user.groups.filter(name='managers').exists():
+            return qs
+
+        return qs.filter(mailing__owner=user)

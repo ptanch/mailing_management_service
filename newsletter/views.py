@@ -339,3 +339,22 @@ class AttemptListView(LoginRequiredMixin, ListView):
             return qs
 
         return qs.filter(mailing__owner=user)
+
+
+class MailingReportView(LoginRequiredMixin, OwnerOrManagerQuerysetMixin, DetailView):
+    model = Mailing
+    template_name = 'newsletter/mailing_report.html'
+    context_object_name = 'mailing'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        attempts = self.object.attempt_set.all().order_by('-attempt_time')
+
+        context['attempts'] = attempts
+        context['total_attempts'] = attempts.count()
+        context['success_count'] = attempts.filter(status='success').count()
+        context['error_count'] = attempts.filter(status='error').count()
+        context['last_attempt'] = attempts.first()
+
+        return context

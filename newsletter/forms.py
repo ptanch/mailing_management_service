@@ -30,8 +30,8 @@ class MessageForm(forms.ModelForm):
 
 
 class MailingForm(forms.ModelForm):
-
     """Форма для создания и редактирования рассылок"""
+
     class Meta:
         model = Mailing
         fields = ["start_time", "end_time", "message", "recipients"]
@@ -41,3 +41,14 @@ class MailingForm(forms.ModelForm):
             "message": forms.Select(attrs={"class": "form-control"}),
             "recipients": forms.SelectMultiple(attrs={"class": "form-control"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop("user")
+        super().__init__(*args, **kwargs)
+
+        if user.groups.filter(name="Managers").exists():
+            self.fields["recipients"].queryset = Recipient.objects.all()
+            self.fields["message"].queryset = Message.objects.all()
+        else:
+            self.fields["recipients"].queryset = Recipient.objects.filter(owner=user)
+            self.fields["message"].queryset = Message.objects.filter(owner=user)

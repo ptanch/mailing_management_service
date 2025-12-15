@@ -23,13 +23,30 @@
                     class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <ul class="navbar-nav me-auto mb-2 mb-md-0">
-
                     {% if user.is_authenticated %}
 
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'users:profile' %}">
-                            Профиль
-                        </a>
+                        <a class="nav-link" href="{% url 'newsletter:home' %}">Основная</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'newsletter:mailing_list' %}">Рассылки</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'newsletter:message_list' %}">Сообщения</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'newsletter:recipient_list' %}">Получатели</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'newsletter:attempt_list' %}">Попытки рассылок</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:profile' %}">Профиль</a>
                     </li>
 
                     <li class="nav-item">

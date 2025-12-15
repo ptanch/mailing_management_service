@@ -43,12 +43,19 @@ class MailingForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        user = kwargs.pop("user")
+        user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
 
-        if user.groups.filter(name="Managers").exists():
-            self.fields["recipients"].queryset = Recipient.objects.all()
-            self.fields["message"].queryset = Message.objects.all()
-        else:
-            self.fields["recipients"].queryset = Recipient.objects.filter(owner=user)
-            self.fields["message"].queryset = Message.objects.filter(owner=user)
+        if user:
+            if user.groups.filter(name="Managers").exists():
+                self.fields["recipients"].queryset = Recipient.objects.all()
+                self.fields["message"].queryset = Message.objects.all()
+            else:
+                self.fields["recipients"].queryset = Recipient.objects.filter(owner=user)
+                self.fields["message"].queryset = Message.objects.filter(owner=user)
+
+    def clean_recipients(self):
+        recipients = self.cleaned_data.get("recipients")
+        if not recipients:
+            raise forms.ValidationError("У рассылки должен быть хотя бы один получатель.")
+        return recipients

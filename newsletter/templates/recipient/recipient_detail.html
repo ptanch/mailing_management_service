@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ recipient.full_name }}</h1>
+
+<p>Email: {{ recipient.email }}</p>
+<p>Комментарий: {{ recipient.comment }}</p>
+
+<a href="{% url 'newsletter:recipient_update' recipient.pk %}">Изменить</a>
+<a href="{% url 'newsletter:recipient_delete' recipient.pk %}">Удалить</a>
+<a href="{% url 'newsletter:recipient_list' %}">Назад</a>
+
+{% endblock %}

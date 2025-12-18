@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h1 class="mb-3">Детали рассылки</h1>
+
+    <p><strong>Статус:</strong> {{ mailing.get_status_display }}</p>
+    <p><strong>Дата начала:</strong> {{ mailing.start_time }}</p>
+    <p><strong>Дата окончания:</strong> {{ mailing.end_time }}</p>
+
+    <p><strong>Сообщение:</strong>
+        {% if mailing.message %}
+            {{ mailing.message.subject }}
+        {% else %}
+            Сообщение не выбрано
+        {% endif %}
+    </p>
+
+    <p><strong>Получатели:</strong></p>
+    <ul>
+        {% for recipient in mailing.recipients.all %}
+            <li>{{ recipient.email }}</li>
+        {% empty %}
+            <li>Получатели не выбраны</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    {% if can_run_mailing %}
+        <form method="post" action="{% url 'newsletter:run' mailing.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                Отправить вручную
+            </button>
+        </form>
+    {% endif %}
+
+    {% if can_edit_mailing %}
+        <a href="{% url 'newsletter:mailing_update' mailing.pk %}"
+           class="btn btn-warning mt-2">
+            Редактировать
+        </a>
+
+        <a href="{% url 'newsletter:mailing_delete' mailing.pk %}"
+           class="btn btn-danger mt-2">
+            Удалить
+        </a>
+    {% endif %}
+
+</div>
+{% endblock %}

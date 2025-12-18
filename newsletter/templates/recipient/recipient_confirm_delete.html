@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Удалить получателя?</h1>
+
+<p>{{ object.full_name }} — {{ object.email }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Удалить</button>
+</form>
+
+<a href="{% url 'newsletter:recipient_list' %}">Отмена</a>
+
+{% endblock %}
